@@ -1,0 +1,8 @@
+# Build output (tsc/tsdown artifacts; the package ships sources only in git).
+lib/
+
+# Dependencies installed for typecheck and tests.
+node_modules/
+
+*.tsbuildinfo
+build-tmp/

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session commits",
+    "description": "Commits workspace snapshots to each session's own Git backup branch at the end of a turn."
+  }
+}
