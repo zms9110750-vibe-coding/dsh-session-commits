@@ -2,6 +2,21 @@
 
 DeepSeek Harness 插件。每轮正常对话结束时，把会话工作区的 Git 快照提交到以会话 `SessionId` 命名的孤立备份分支，不切换当前分支，不修改用户正在使用的 `HEAD`、index 或工作区。
 
+## 安装
+
+```sh
+npm install
+npm run build
+```
+
+然后在 DSH 的插件页使用「添加插件」，把 `packages/dsh-session-commits` 目录安装到目标 profile；也可以执行：
+
+```sh
+dsh plugin --profile <profile> add <本目录绝对路径>
+```
+
+正式 GitHub Release 也附带可直接安装的 tarball。`lib/` 不随仓库提交，因此从源码安装前必须先构建。
+
 ## 行为
 
 - 每轮开始时捕获当前工作目录并异步扫描 Git 仓库；正常结束时用轮次开始时捕获的仓库集合提交。
@@ -27,6 +42,22 @@ DeepSeek Harness 插件。每轮正常对话结束时，把会话工作区的 Gi
 ## Git 程序
 
 优先使用环境变量 PATH 中的可用 git；没有时使用配置页填写的 Git 程序路径。两者都没有可用 git 时插件后台备份功能不生效（不扫描、不提交、不注入提示），配置页仍可使用。不内置 git，不修改 PATH。
+
+## 发版
+
+仓库使用 GitHub Actions 的 `ci`、`dev`、`pre`、`rc` 四个工作流；版本号来自 GitHub milestone 标题，格式必须为 `X.Y.Z`。
+
+| 阶段 | 触发条件 | 发布 tag | GitHub 产物 |
+|---|---|---|---|
+| CI | push 到 `master`、PR | 无 | Actions artifact `dsh-session-commits-ci-<run_number>`，保留 30 天 |
+| dev | 带 milestone 的 PR 合并 | `vX.Y.Z-dev.N` | prerelease + dev tarball |
+| pre | issue 关闭且其 milestone 全部完成 | `vX.Y.Z-pre.N` | prerelease + pre tarball |
+| rc | milestone 关闭 | `vX.Y.Z-rc.N` | rc prerelease + 正式版草稿 Release `vX.Y.Z` |
+
+- 发布工作流只做构建和打包，测试由 CI 负责。
+- 草稿 Release 会自动维护变更说明和附件；确认后手动发布该草稿，才会生成正式 tag `vX.Y.Z`。
+- 草稿 tarball 使用 `package.json` 当前声明的版本；`package.json` 版本与 milestone 不一致时 rc 流程会给出 warning。正式发布前请把 `package.json` 版本改成对应的 `X.Y.Z`。
+- 同一个 commit 重复触发会跳过；发布工作流按仓库串行。
 
 ## 开发
 
