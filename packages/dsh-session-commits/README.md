@@ -54,7 +54,7 @@ dsh plugin --profile <profile> add <本目录绝对路径>
 
 版本作用对象是里程碑名字或版本 label 名字，可以是 `SemVer`、`release` 或有效版本字符串（例如 `0.1.0`）。`SemVer` 和 `release` 按项目独立发布，发布前会与已发布 Release 的产物比较，产物相同则不创建 tag 或 Release。完整规则见组织仓库的 [版本](https://github.com/zms9110750-vibe-coding/.github/blob/main/docs/版本.md) 与 [触发与发布](https://github.com/zms9110750-vibe-coding/.github/blob/main/docs/触发与发布.md)。
 
-`compile-check` 是 PR 的必需检查；`test` 独立运行，是否阻止合并不由共享工作流决定，而取决于仓库规则集。共享工作流无法修改仓库设置。
+仓库管理员应把 `compile-check` 设为 PR 的必需检查；`test` 独立运行，是否阻止合并不由共享工作流决定，而取决于仓库规则集。共享工作流无法修改仓库设置。
 
 ## 开发
 
