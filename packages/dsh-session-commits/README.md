@@ -45,19 +45,16 @@ dsh plugin --profile <profile> add <本目录绝对路径>
 
 ## 发版
 
-仓库使用 GitHub Actions 的 `ci`、`dev`、`pre`、`rc` 四个工作流；版本号来自 GitHub milestone 标题，格式必须为 `X.Y.Z`。
+仓库的 CI 与发布调用组织共享工作流（`zms9110750-vibe-coding/.github` 的 `pipeline.yml`），本仓库按组织 [`workflow-templates`](https://github.com/zms9110750-vibe-coding/.github/tree/main/workflow-templates) 生成 `ci`、`dev`、`pre`、`rc` 四个调用方 workflow。
 
-| 阶段 | 触发条件 | 发布 tag | GitHub 产物 |
-|---|---|---|---|
-| CI | push 到 `master`、PR | 无 | Actions artifact `dsh-session-commits-ci-<run_number>`，保留 30 天 |
-| dev | 带 milestone 的 PR 合并 | `vX.Y.Z-dev.N` | prerelease + dev tarball |
-| pre | issue 关闭且其 milestone 全部完成 | `vX.Y.Z-pre.N` | prerelease + pre tarball |
-| rc | milestone 关闭 | `vX.Y.Z-rc.N` | rc prerelease + 正式版草稿 Release `vX.Y.Z` |
+- `ci`：PR 上由 `compile-check` 与 `test` 检查；PR 合并后运行 `ci` 阶段，上传 Actions artifact（保留 90 天）。
+- `dev`：合并带版本作用对象的 PR 后创建 dev 预览 Release。
+- `pre`：关闭带版本作用对象且里程碑进度已满的 issue 后创建 pre 预览 Release；由 PR 关闭的 issue 同样通过 issue 关闭事件触发。
+- `rc`：关闭里程碑后，按里程碑名字创建 rc 预览 Release 和正式版草稿 Release；正式版只能从草稿手动发布。
 
-- 发布工作流只做构建和打包，测试由 CI 负责。
-- 草稿 Release 会自动维护变更说明和附件；确认后手动发布该草稿，才会生成正式 tag `vX.Y.Z`。
-- 草稿 tarball 使用 `package.json` 当前声明的版本；`package.json` 版本与 milestone 不一致时 rc 流程会给出 warning。正式发布前请把 `package.json` 版本改成对应的 `X.Y.Z`。
-- 同一个 commit 重复触发会跳过；发布工作流按仓库串行。
+版本作用对象是里程碑名字或版本 label 名字，可以是 `SemVer`、`release` 或有效版本字符串（例如 `0.1.0`）。`SemVer` 和 `release` 按项目独立发布，发布前会与已发布 Release 的产物比较，产物相同则不创建 tag 或 Release。完整规则见组织仓库的 [版本](https://github.com/zms9110750-vibe-coding/.github/blob/main/docs/版本.md) 与 [触发与发布](https://github.com/zms9110750-vibe-coding/.github/blob/main/docs/触发与发布.md)。
+
+`compile-check` 是 PR 的必需检查；`test` 独立运行，是否阻止合并不由共享工作流决定，而取决于仓库规则集。共享工作流无法修改仓库设置。
 
 ## 开发
 
